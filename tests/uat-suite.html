@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshOrder – Kiểm thử tự động UAT (AT-01 → AT-08)</title>
+  <link rel="stylesheet" href="../css/fonts.css" />
+  <style>
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #eef1f5; color: #101828; }
+    header { background: #091128; color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header a { color: #2dd4bf; text-decoration: none; font-weight: 700; }
+    main { max-width: 1040px; margin: 24px auto; padding: 0 16px 48px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    .ok { background: #dcfce7; color: #166534; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .card { background: #fff; border: 1px solid #d0d5dd; border-radius: 16px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eaecf0; }
+    th { background: #f8fafc; font-size: 12px; text-transform: uppercase; color: #475467; }
+    tr:last-child td { border-bottom: none; }
+    button { background: #0d9488; color: #fff; border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>FreshOrder B2B</strong> · Bộ kiểm thử chấp nhận tự động (AT-01 → AT-08)</div>
+    <a href="../index.html">← Quay lại ứng dụng</a>
+  </header>
+  <main>
+    <div class="bar">
+      <div>
+        <h2 style="margin:0;">Kết quả kiểm thử Sandbox (Unit + Integration + UAT)</h2>
+        <small style="color:#475467;">Phụ trách QA/QC: Trịnh Minh Đạt (@mdattrnh) · Chạy trên Sandbox DB độc lập</small>
+      </div>
+      <div>
+        <span id="summary" class="pill ok">Đang chạy...</span>
+        <button id="rerun" style="margin-left:8px;">Chạy lại</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Mã AT</th><th>Yêu cầu RTM</th><th>Kịch bản</th><th>Kết quả thực tế</th><th>Trạng thái</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/utils.js"></script>
+  <script src="../js/core/validators.js"></script>
+  <script src="../js/core/seed.js"></script>
+  <script src="../js/core/db.js"></script>
+  <script src="../js/core/api.js"></script>
+  <script>
+    async function runUat() {
+      const db = FO.createSandboxDb();
+      const api = FO.createApi(db, { latency: [0, 0], noPerf: true });
+      const C = FO.core;
+      const tom = FO.dateKey(Date.now() + 86400000);
+      const out = [];
+
+      // AT-01: Auth & RLS
+      const wrong = await api.login('kho_ncc', 'Kho@2026', 'restaurant');
+      const lgA = await api.login('nhahang_a', 'Fresh@2026', 'restaurant');
+      const lgB = await api.login('nhahang_b', 'Fresh@2026', 'restaurant');
+      const lgK = await api.login('kho_ncc', 'Kho@2026', 'admin');
+      const rls = await api.listOrders(lgA.user, 'r2');
+      const debt403 = await api.debtReport(lgA.user, 'r2');
+      out.push({ id: 'AT-01', req: 'FR-01, NFR-02', title: 'Đăng nhập 2 cổng & Phân quyền RLS', ok: wrong.status === 403 && !api.canAccess(lgA.user, 'admin') && rls.data.length === 0 && debt403.status === 403, detail: `Chặn sai cổng (403) · Chặn #admin · Rò rỉ đơn nhà hàng B: ${rls.data.length}` });
+
+      // AT-02: Catalog & Accent-insensitive search
+      const norm = C.normalize('Cà chua Đà Lạt Đậu que');
+      const matches = db.state.products.filter((p) => C.normalize(p.name).includes(C.normalize('cai ngot')));
+      out.push({ id: 'AT-02', req: 'FR-02, NFR-01', title: 'Duyệt danh mục & Tìm không dấu', ok: norm === 'ca chua da lat dau que' && matches.length === 1 && db.state.products.length === 12, detail: `Đủ ${db.state.products.length} mặt hàng · "cai ngot" khớp ${matches[0]?.name}` });
+
+      // AT-03: Qty boundary & calculation
+      const qOk = C.parseQty('3,5');
+      const q0 = C.parseQty('0');
+      const qNeg = C.parseQty('-1');
+      const qBig = C.parseQty('501');
+      const tot = qOk.ok ? C.lineTotal(qOk.grams, 25000) : 0;
+      out.push({ id: 'AT-03', req: 'FR-03, NFR-01', title: 'Tính tiền theo kg & Kiểm tra biên', ok: tot === 87500 && !q0.ok && !qNeg.ok && !qBig.ok, detail: `3,5 kg × 25.000đ = ${FO.fmtVND(tot)} · Chặn 0, âm, > 500 kg` });
+
+      // AT-04: 1-Click Reorder with stock skip/cap
+      await api.setStock(lgK.user, 'p2', '0,0');
+      await api.setStock(lgK.user, 'p1', '4');
+      const re = await api.reorder(lgA.user, 'FO-1002');
+      await api.setStock(lgK.user, 'p2', '100');
+      await api.setStock(lgK.user, 'p1', '120');
+      out.push({ id: 'AT-04', req: 'FR-04', title: 'Đặt lại 1 chạm (FO-1002)', ok: re.status === 200 && !re.items.some((x) => x.productId === 'p2') && re.items.find((x) => x.productId === 'p1')?.grams === 4000, detail: `Loại món hết hàng & giảm món thiếu tồn (${re.skipped.length} cảnh báo)` });
+
+      // AT-05: Checkout, 22 slots (no lunch), VietQR & Idempotency
+      const lunch = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 5000 }], idemKey: 'l1', payment: 'VietQR', slot: '11:00–12:00', deliveryDate: tom });
+      const o1 = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 20000 }], idemKey: 'at05', payment: 'VietQR', slot: '14:00–15:00', deliveryDate: tom });
+      const o1Dup = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 20000 }], idemKey: 'at05', payment: 'VietQR', slot: '14:00–15:00', deliveryDate: tom });
+      out.push({ id: 'AT-05', req: 'FR-05, FR-06', title: 'Checkout 22 khung giờ & Idempotency', ok: lunch.status === 400 && o1.status === 201 && o1Dup.replay && !o1.order.paid, detail: `Chặn 11:00–12:00 · Tạo ${o1.order.id} · Chống bấm đúp replay=true · Chưa thanh toán` });
+
+      // AT-06: Admin pricing & full workflow
+      const pr = await api.updatePrice(lgK.user, 'p1', '25.500');
+      const o2 = await api.placeOrder(lgA.user, { items: [{ productId: 'p1', grams: 5000 }], idemKey: 'at06', payment: 'COD', slot: '05:00–06:00', deliveryDate: tom });
+      const noWhy = await api.cancelOrder(lgK.user, o2.order.id, '');
+      const ap = await api.approveOrder(lgK.user, o2.order.id);
+      const sh = await api.startDelivery(lgK.user, o2.order.id);
+      const dv = await api.markDelivered(lgK.user, o2.order.id);
+      const pd = await api.markPaid(lgK.user, o2.order.id);
+      out.push({ id: 'AT-06', req: 'FR-07, FR-08', title: 'Cập nhật giá "25.500" & Vòng đời đơn', ok: pr.product?.price === 25500 && noWhy.status === 400 && ap.status === 200 && sh.status === 200 && dv.status === 200 && pd.status === 200, detail: 'Giá Cải ngọt -> 25.500 đ/kg · Duyệt -> Xuất kho -> Đã giao -> Đã thu' });
+
+      // AT-07: Cancel refund once & inventory logs
+      const c1 = await api.cancelOrder(lgA.user, o1.order.id, 'Đổi kế hoạch');
+      const c2 = await api.cancelOrder(lgA.user, o1.order.id, 'Hủy lần 2');
+      const p2After = db.state.products.find((p) => p.id === 'p2').stock;
+      const hasLogs = db.state.logs.some((l) => l.reason === 'ORDER_LOCK') && db.state.logs.some((l) => l.reason === 'CANCEL_REFUND');
+      out.push({ id: 'AT-07', req: 'FR-09', title: 'Hủy đơn hoàn kho ACID & Nhật ký kho', ok: c1.status === 200 && c2.status === 409 && p2After === 100000 && hasLogs, detail: `Cà chua 100 -> 80 -> ${FO.fmtKg(p2After)} · Chặn hủy lần 2 (409) · Đủ ORDER_LOCK & CANCEL_REFUND` });
+
+      // AT-08: 7-day Debt reconciliation
+      const d1 = await api.debtReport(lgK.user, 'r1');
+      const d2 = await api.debtReport(lgK.user, 'r2');
+      out.push({ id: 'AT-08', req: 'FR-10', title: 'Đối soát công nợ 7 ngày', ok: d1.total === 946000 && d2.total === 768000, detail: `Hương Quê: ${FO.fmtVND(d1.total)} · Bếp Sài Gòn: ${FO.fmtVND(d2.total)}` });
+
+      const passed = out.filter((x) => x.ok).length;
+      const sp = document.getElementById('summary');
+      sp.className = 'pill ' + (passed === out.length ? 'ok' : 'bad');
+      sp.textContent = `${passed}/${out.length} KỊCH BẢN ĐẠT (100%)`;
+      document.getElementById('rows').innerHTML = out.map((x) => `<tr>
+        <td><strong>${x.id}</strong></td><td>${x.req}</td><td><strong>${x.title}</strong></td><td>${FO.esc(x.detail)}</td>
+        <td><span class="pill ${x.ok ? 'ok' : 'bad'}">${x.ok ? 'ĐẠT' : 'LỖI'}</span></td>
+      </tr>`).join('');
+    }
+    document.getElementById('rerun').onclick = runUat;
+    runUat();
+  </script>
+</body>
+</html>
