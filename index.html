@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshOrder</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2714%27 fill=%27%232dd4bf%27/%3E%3Cpath d=%27M12 37C12 21.5 21.5 12 37 12C37 27.5 27.5 37 12 37Z%27 fill=%27%23091128%27/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/orders.css" />
+  <link rel="stylesheet" href="css/light.css" />
+</head>
+<body>
+  <!-- ===== Đăng nhập ===== -->
+  <section id="login-screen" class="login-screen hidden">
+    <div class="sky" id="login-sky"></div>
+    <div class="login-inner">
+      <div class="login-copy">
+        <svg class="logo big" width="112" height="112" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#2dd4bf"/><circle cx="15" cy="15" r="4.6" fill="#091128"/><circle cx="17.2" cy="13.4" r="4" fill="#2dd4bf"/><path d="M12 37C12 21.5 21.5 12 37 12C37 27.5 27.5 37 12 37Z" fill="#091128"/><path d="M18.5 27.5l4.5 4.5 8.5-10" fill="none" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="wordmark">FreshOrder</div>
+        <p class="tagline">Đặt rau củ sỉ cho nhà hàng, giao tận nơi theo khung giờ bạn chọn.</p>
+        <div class="portal" id="portal-tag">Nhà hàng</div>
+      </div>
+      <div id="chooser" class="login-card chooser">
+        <h2>Chọn cách đăng nhập</h2>
+        <a class="role-btn" href="#login">
+          <span class="ri" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16M5 11l1.5 9h11L19 11M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <span class="rt"><b>Nhà hàng</b><span>Đặt rau củ, theo dõi đơn và công nợ</span></span>
+          <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
+        <a class="role-btn kho" href="#ncc">
+          <span class="ri" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span>
+          <span class="rt"><b>Kho nhà cung cấp</b><span>Duyệt đơn, quản lý mặt hàng, giá và tồn kho</span></span>
+          <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
+        <div class="create">
+          <span>Chưa có tài khoản?</span>
+          <a class="btn block lg" href="#dangky">Tạo tài khoản nhà hàng</a>
+          <span class="muted small">Tài khoản Kho do nhà cung cấp cấp riêng, không tự tạo.</span>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-card hidden" autocomplete="off">
+        <a class="back" href="#chon"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Quay lại</a>
+        <h2>Đăng nhập nhà hàng</h2>
+        <label>Tên đăng nhập<input id="lg-user" placeholder="nhahang_a" required /></label>
+        <label>Mật khẩu<input id="lg-pass" type="password" required /></label>
+        <div id="lg-error" class="form-error" role="alert"></div>
+        <button class="btn primary block lg" id="lg-btn" type="submit">Đăng nhập</button>
+        <div class="demo-accounts">
+          <div class="muted small">Tài khoản dùng thử, bấm để điền sẵn</div>
+          <button type="button" class="acct" data-u="nhahang_a" data-p="Fresh@2026"><b>nhahang_a</b><span>Nhà hàng Hương Quê</span></button>
+          <button type="button" class="acct" data-u="nhahang_b" data-p="Fresh@2026"><b>nhahang_b</b><span>Nhà hàng Bếp Sài Gòn</span></button>
+        </div>
+        <p class="switch-auth">Chưa có tài khoản? <a class="linkbtn" href="#dangky">Tạo tài khoản</a></p>
+      </form>
+
+      <form id="supplier-form" class="login-card dark hidden" autocomplete="off">
+        <a class="back" href="#chon"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Quay lại</a>
+        <h2>Đăng nhập Kho</h2>
+        <p class="sub-l">Dành cho nhà cung cấp và thủ kho</p>
+        <label>Tên đăng nhập kho<input id="sp-user" placeholder="kho_ncc" autocapitalize="off" required /></label>
+        <label>Mật khẩu<input id="sp-pass" type="password" required /></label>
+        <div id="sp-error" class="form-error" role="alert"></div>
+        <button class="btn lamp block lg" id="sp-btn" type="submit">Vào Kho</button>
+        <div class="demo-accounts">
+          <div class="small">Tài khoản dùng thử, bấm để điền sẵn</div>
+          <button type="button" class="acct" data-su="kho_ncc" data-sp="Kho@2026"><b>kho_ncc</b><span>Thủ kho nhà cung cấp</span></button>
+        </div>
+      </form>
+
+      <form id="register-form" class="login-card hidden" autocomplete="off" novalidate>
+        <a class="back" href="#chon"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Quay lại</a>
+        <h2>Đăng ký nhà hàng</h2>
+        <label>Tên nhà hàng<input id="rg-name" placeholder="Ví dụ: Nhà hàng Mộc Sen" required /></label>
+        <div class="two">
+          <label>Số điện thoại<input id="rg-phone" inputmode="tel" placeholder="0901 234 567" required /></label>
+          <label>Tên đăng nhập<input id="rg-user" placeholder="mocsen" autocapitalize="off" required /></label>
+        </div>
+        <label>Địa chỉ giao hàng<input id="rg-addr" placeholder="Số nhà, đường, quận, tỉnh" required /></label>
+        <div class="two">
+          <label>Mật khẩu<input id="rg-pass" type="password" required /></label>
+          <label>Nhập lại mật khẩu<input id="rg-pass2" type="password" required /></label>
+        </div>
+        <p class="muted small" style="margin-top:-4px">Mật khẩu từ 8 ký tự, có cả chữ và số.</p>
+        <div id="rg-error" class="form-error" role="alert"></div>
+        <button class="btn primary block lg" id="rg-btn" type="submit">Tạo tài khoản</button>
+        <p class="switch-auth">Đã có tài khoản? <a class="linkbtn" href="#login">Đăng nhập nhà hàng</a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Ứng dụng ===== -->
+  <div id="app" class="hidden">
+    <div class="sky" id="sky" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#shop"><svg class="logo " width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#2dd4bf"/><circle cx="15" cy="15" r="4.6" fill="#091128"/><circle cx="17.2" cy="13.4" r="4" fill="#2dd4bf"/><path d="M12 37C12 21.5 21.5 12 37 12C37 27.5 27.5 37 12 37Z" fill="#091128"/><path d="M18.5 27.5l4.5 4.5 8.5-10" fill="none" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>FreshOrder</a>
+      <span class="live" id="live"><span class="dot"></span><span id="live-text">Kho đồng bộ trực tiếp</span></span>
+      <nav id="nav" class="navpill" aria-label="Điều hướng chính"></nav>
+      <div class="top-right">
+        <button id="bell" class="ghost-pill" title="Thông báo">Thông báo <span id="bell-count" class="badge hidden">0</span></button>
+        <div id="user-chip" class="user-chip"></div>
+        <button id="logout" class="ghost-pill">Đăng xuất</button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+
+  <!-- ===== Bảng thông báo ===== -->
+  <aside id="discord" class="discord" aria-label="Thông báo">
+    <div class="discord-head">
+      <span>Thông báo</span>
+      <button class="icon-btn" id="discord-close" aria-label="Đóng">✕</button>
+    </div>
+    <div id="discord-list" class="discord-list"></div>
+  </aside>
+
+  <div id="modal-root"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/validators.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/db.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/ui/scene.js"></script>
+  <script src="js/app/state.js"></script>
+  <script src="js/app/auth.js"></script>
+  <script src="js/app/router.js"></script>
+  <script src="js/shop/cart.js"></script>
+  <script src="js/shop/catalog.js"></script>
+  <script src="js/orders/meta.js"></script>
+  <script src="js/orders/vietqr.js"></script>
+  <script src="js/orders/checkout.js"></script>
+  <script src="js/orders/reorder.js"></script>
+  <script src="js/orders/cancel.js"></script>
+  <script src="js/orders/list.js"></script>
+  <script src="js/admin/picking.js"></script>
+  <script src="js/admin/console.js"></script>
+  <script>FO.start();</script>
+</body>
+</html>

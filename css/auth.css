@@ -1,0 +1,68 @@
+/* ---------- Đăng nhập ---------- */
+.login-screen { position: relative; min-height: 100vh; background: var(--night); overflow: hidden; }
+.login-screen .sky { bottom: 0; }
+.login-inner { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; min-height: 100vh; display: grid; grid-template-columns: 1.15fr 420px; gap: 64px; align-items: center; padding: 48px 32px; }
+.login-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.login-copy .logo.big { border-radius: 30px; box-shadow: 0 0 60px rgba(45, 212, 191, .35); animation: rise .8s cubic-bezier(.2, 1.2, .4, 1); }
+.wordmark { font-size: clamp(48px, 7vw, 84px); font-weight: 800; letter-spacing: -.045em; color: #fff; line-height: 1; animation: rise .8s .08s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.brand .logo { border-radius: 9px; box-shadow: 0 0 18px rgba(45, 212, 191, .4); }
+.login-copy h1 { font-size: 52px; color: #fff; letter-spacing: -.035em; max-width: 13em; }
+.login-copy p { font-size: 17px; color: #b8c4dc; max-width: 34em; }
+.login-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.login-points li { padding-left: 26px; position: relative; color: #dfe6f5; }
+.login-points li::before { content: ''; position: absolute; left: 0; top: .45em; width: 14px; height: 8px; border-left: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(-45deg); }
+.login-card { background: rgba(255, 255, 255, .96); border-radius: 24px; padding: 30px; display: grid; gap: 14px; box-shadow: var(--shadow-up); }
+.login-card h2 { font-size: 26px; }
+.login-card label { display: grid; gap: 6px; font-weight: 700; font-size: 13px; color: var(--ink-2); }
+.login-card input, .field { height: 46px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: #fff; outline: none; font-size: 15px; }
+.login-card input:focus, .field:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(16, 24, 40, .08); }
+.form-error { color: var(--bad); font-size: 13px; min-height: 18px; }
+.switch-auth { text-align: center; font-size: 14px; color: var(--ink-2); }
+/* Màn hình chọn vai trò */
+.chooser { gap: 14px; animation: pop .3s cubic-bezier(.2, 1.2, .4, 1); }
+.chooser h2 { margin-bottom: 4px; }
+.role-btn { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.role-btn:hover { transform: translateY(-2px); border-color: var(--ink); box-shadow: 0 12px 28px rgba(16, 24, 40, .12); }
+.role-btn .ri { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent-ink); flex-shrink: 0; }
+.role-btn.kho .ri { background: var(--night); color: var(--lamp); }
+.role-btn .rt { flex: 1; min-width: 0; }
+.role-btn .rt b { display: block; font-size: 17px; font-weight: 800; }
+.role-btn .rt span { font-size: 13.5px; color: var(--ink-3); }
+.role-btn .chev { color: var(--ink-3); flex-shrink: 0; }
+.chooser .create { display: grid; gap: 8px; text-align: center; padding-top: 16px; margin-top: 4px; border-top: 1px solid var(--line-2); font-size: 14px; color: var(--ink-2); }
+.chooser .create .btn { text-decoration: none; }
+.back { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; color: var(--ink-3); text-decoration: none; margin: -6px 0 -4px; width: max-content; }
+.back:hover { color: var(--ink); }
+.login-card.dark .back { color: #8f9bb3; }
+.login-card.dark .back:hover { color: #fff; }
+.login-card:not(.chooser):not(.hidden) { animation: pop .3s cubic-bezier(.2, 1.2, .4, 1); }
+.switch-auth.small { font-size: 13px; margin-top: -6px; }
+.muted-link { color: var(--ink-3); font-weight: 700; }
+.portal { font-size: 15px; font-weight: 800; color: #04201c; background: var(--accent); padding: 6px 14px; border-radius: 999px; animation: rise .8s .16s cubic-bezier(.2, 1.2, .4, 1) both; }
+.login-screen.kho .portal { background: var(--lamp); color: #2a1d00; }
+.login-screen.kho .login-copy .logo.big { box-shadow: 0 0 60px rgba(246, 199, 104, .35); }
+/* Trang đăng nhập Kho: thẻ tối, nút màu đèn kho */
+.login-card.dark { background: rgba(14, 24, 52, .92); border: 1px solid rgba(255, 255, 255, .12); color: #e6ebf5; backdrop-filter: blur(14px); }
+.login-card.dark h2 { color: #fff; }
+.login-card.dark .sub-l { color: #8f9bb3; font-size: 14px; margin-top: -8px; }
+.login-card.dark label { color: #b8c4dc; }
+.login-card.dark input { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); color: #fff; }
+.login-card.dark input:focus { border-color: var(--lamp); box-shadow: 0 0 0 4px rgba(246, 199, 104, .2); }
+.login-card.dark .demo-accounts { border-top-color: rgba(255, 255, 255, .1); color: #8f9bb3; }
+.login-card.dark .acct { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .14); color: #b8c4dc; }
+.login-card.dark .acct b { color: #fff; }
+.login-card.dark .acct:hover { border-color: var(--lamp); }
+.login-card.dark .linkbtn { color: var(--lamp); }
+.login-card.dark .form-error { color: #fca5a5; }
+.btn.lamp { background: var(--lamp); border-color: var(--lamp); color: #2a1d00; box-shadow: 0 10px 24px rgba(246, 199, 104, .3); }
+.btn.lamp:hover { background: #f9d488; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--accent-ink); font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.login-card .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.login-card label { min-width: 0; }
+.login-card input { width: 100%; min-width: 0; }
+@media (max-width: 480px) { .login-card .two { grid-template-columns: 1fr; } }
+.demo-accounts { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.acct { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+.acct:hover { border-color: var(--ink); }
+.acct b { color: var(--ink); }
