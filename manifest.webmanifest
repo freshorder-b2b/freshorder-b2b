@@ -1,0 +1,9 @@
+{
+  "name": "FreshOrder B2B – Đặt thực phẩm sạch cho nhà hàng",
+  "short_name": "FreshOrder",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#091128",
+  "theme_color": "#2dd4bf",
+  "lang": "vi"
+}
