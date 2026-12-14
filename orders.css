@@ -1,0 +1,33 @@
+/* ---------- Đơn hàng ---------- */
+.orders-list { display: grid; gap: 12px; }
+.order-card { padding: 18px 22px; display: grid; gap: 8px; }
+.order-card .oid { font-size: 20px; font-weight: 800; }
+.order-card .amount { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.order-items { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: var(--ink-2); }
+.order-items b { color: var(--ink); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 18px; box-shadow: var(--shadow); }
+.kpi { padding: 18px 22px; border-left: 1px solid var(--line-2); }
+.kpi:first-child { border-left: 0; }
+.kpi .k-label { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.kpi .k-val { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi .k-sub { font-size: 12.5px; color: var(--ink-3); }
+
+/* ---------- Vòng đời đơn, khung giờ, nhật ký kho ---------- */
+.tag.green { background: var(--ok-tint); color: var(--ok); }
+.st-ship { background: #efe9ff; color: #6b3fd4; }
+.st-cancel { background: var(--bad-tint); color: var(--bad); }
+.flow { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.flow li { font-size: 12.5px; font-weight: 600; color: #98a2b3; padding-top: 8px; border-top: 3px solid var(--line); }
+.flow li.done { color: var(--ok); border-color: var(--ok); }
+.flow li.now { color: var(--ink); border-color: var(--accent, #2dd4bf); }
+.flow.cancel { display: block; font-size: 13px; color: var(--bad); background: var(--bad-tint); border-radius: 10px; padding: 8px 12px; }
+.ck-label { font-weight: 700; font-size: 13px; color: var(--ink-2); }
+.ck-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.ck-row .field, .admin-tools .field { width: auto; min-width: 170px; height: 40px; }
+.pay-opts.pay3, .pay-opts.slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pay-opts.slots .pay-opt { text-align: center; }
+.admin-tools { margin-bottom: 14px; flex-wrap: wrap; }
+.admin-tools .ck-label, .admin-tools > .muted { color: #eef2fa; font-weight: 600; text-shadow: 0 1px 2px rgba(9,17,40,.5); }
+.act { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pick { padding: 8px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+@media (max-width: 640px) { .pay-opts.pay3, .pay-opts.slots { grid-template-columns: 1fr; } .flow li { font-size: 11px; } }
