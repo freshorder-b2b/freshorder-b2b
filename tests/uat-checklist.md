@@ -13,3 +13,8 @@ Mọi kịch bản dưới đây đều đã được kiểm thử tự động 
 | **AT-06** | `FR-07` | Kho cập nhật giá `"25.500"` → `25.500 đ/kg`, tồn kho `0` / `0,0`, thêm mặt hàng mới và đồng bộ tức thời sang tab Nhà hàng qua `BroadcastChannel`. | **ĐẠT** |
 | **AT-07** | `FR-08`, `FR-09` | Đặt 20 kg Cà chua (`100 → 80 kg`), hủy đơn hoàn kho (`80 → 100 kg`), chặn hủy lần 2 (`409`); Kho từ chối bắt buộc lý do `≥ 3` ký tự; ghi đủ `ORDER_LOCK` & `CANCEL_REFUND`. | **ĐẠT** |
 | **AT-08** | `FR-10` | Đối soát công nợ 7 ngày khớp tổng từng đơn; in phiếu xuất kho theo ngày giao; xuất CSV UTF-8 BOM; chống Stored XSS ở tên nhà hàng/mặt hàng; khôi phục dữ liệu mẫu đặt lại sạch bộ lọc. | **ĐẠT** |
+## Nhật ký chạy tích hợp toàn phần (M3 – 16/12)
+
+- **Môi trường:** Chrome Desktop (`1366×900`) & Mobile (`390×844`), đủ 100% mô-đun (`catalog`, `cart`, `router`, `orders`, `admin`).
+- **Kết quả `tests/uat-suite.html`:** `8/8 KỊCH BẢN ĐẠT (100%)` (`AT-01` → `AT-08`), Console 0 lỗi JavaScript.
+- **Kết quả Kho NCC (`#admin`):** Duyệt/từ chối đơn, cập nhật giá `25.500`, tồn `0,0`, In phiếu A4 & Xuất CSV UTF-8 BOM hoạt động chính xác.
