@@ -68,10 +68,10 @@
       const debt403 = await api.debtReport(lgA.user, 'r2');
       out.push({ id: 'AT-01', req: 'FR-01, NFR-02', title: 'Đăng nhập 2 cổng & Phân quyền RLS', ok: wrong.status === 403 && !api.canAccess(lgA.user, 'admin') && rls.data.length === 0 && debt403.status === 403, detail: `Chặn sai cổng (403) · Chặn #admin · Rò rỉ đơn nhà hàng B: ${rls.data.length}` });
 
-      // AT-02: Catalog & Accent-insensitive search
+      // AT-02: Catalog & Accent-insensitive search (15 VietGAP/HACCP items)
       const norm = C.normalize('Cà chua Đà Lạt Đậu que');
       const matches = db.state.products.filter((p) => C.normalize(p.name).includes(C.normalize('cai ngot')));
-      out.push({ id: 'AT-02', req: 'FR-02, NFR-01', title: 'Duyệt danh mục & Tìm không dấu', ok: norm === 'ca chua da lat dau que' && matches.length === 1 && db.state.products.length === 12, detail: `Đủ ${db.state.products.length} mặt hàng · "cai ngot" khớp ${matches[0]?.name}` });
+      out.push({ id: 'AT-02', req: 'FR-02, NFR-01', title: 'Duyệt danh mục 15 SP & Tìm không dấu', ok: norm === 'ca chua da lat dau que' && matches.length === 1 && db.state.products.length === 15, detail: `Đủ ${db.state.products.length} mặt hàng VietGAP/HACCP · "cai ngot" khớp ${matches[0]?.name}` });
 
       // AT-03: Qty boundary & calculation
       const qOk = C.parseQty('3,5');
@@ -89,11 +89,11 @@
       await api.setStock(lgK.user, 'p1', '120');
       out.push({ id: 'AT-04', req: 'FR-04', title: 'Đặt lại 1 chạm (FO-1002)', ok: re.status === 200 && !re.items.some((x) => x.productId === 'p2') && re.items.find((x) => x.productId === 'p1')?.grams === 4000, detail: `Loại món hết hàng & giảm món thiếu tồn (${re.skipped.length} cảnh báo)` });
 
-      // AT-05: Checkout, 22 slots (no lunch), VietQR & Idempotency
+      // AT-05: Checkout, 23 slots (incl. 05:30–06:30, no lunch), VietQR & Idempotency
       const lunch = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 5000 }], idemKey: 'l1', payment: 'VietQR', slot: '11:00–12:00', deliveryDate: tom });
-      const o1 = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 20000 }], idemKey: 'at05', payment: 'VietQR', slot: '14:00–15:00', deliveryDate: tom });
-      const o1Dup = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 20000 }], idemKey: 'at05', payment: 'VietQR', slot: '14:00–15:00', deliveryDate: tom });
-      out.push({ id: 'AT-05', req: 'FR-05, FR-06', title: 'Checkout 22 khung giờ & Idempotency', ok: lunch.status === 400 && o1.status === 201 && o1Dup.replay && !o1.order.paid, detail: `Chặn 11:00–12:00 · Tạo ${o1.order.id} · Chống bấm đúp replay=true · Chưa thanh toán` });
+      const o1 = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 20000 }], idemKey: 'at05', payment: 'VietQR', slot: '05:30–06:30', deliveryDate: tom });
+      const o1Dup = await api.placeOrder(lgA.user, { items: [{ productId: 'p2', grams: 20000 }], idemKey: 'at05', payment: 'VietQR', slot: '05:30–06:30', deliveryDate: tom });
+      out.push({ id: 'AT-05', req: 'FR-05, FR-06', title: 'Checkout khung sáng sớm 05:30–06:30 & Idempotency', ok: lunch.status === 400 && o1.status === 201 && o1Dup.replay && !o1.order.paid, detail: `Chặn 11:00–12:00 · Nhận 05:30–06:30 · Tạo ${o1.order.id} · Chống bấm đúp replay=true` });
 
       // AT-06: Admin pricing & full workflow
       const pr = await api.updatePrice(lgK.user, 'p1', '25.500');

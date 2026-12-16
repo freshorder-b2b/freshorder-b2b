@@ -2,7 +2,7 @@
    "Cơ sở dữ liệu" – localStorage + BroadcastChannel (realtime giữa các tab)
    ========================================================= */
 FO.createMainDb = function () {
-  const KEY = 'freshorder_db_v2';
+  const KEY = 'freshorder_db_v3';
   const ch = 'BroadcastChannel' in window ? new BroadcastChannel('freshorder') : null;
   const db = {
     state: null,

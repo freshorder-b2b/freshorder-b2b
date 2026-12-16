@@ -62,6 +62,9 @@
     const lines = FO.ui.cartLines();
     const total = lines.reduce((s, l) => s + l.total, 0);
     const grams = lines.reduce((s, l) => s + l.grams, 0);
+    const limit = FO.TRUCK_LIMIT_GRAMS || 500000;
+    const loadPct = Math.round((grams / limit) * 1000) / 10;
+    const loadCls = grams > limit ? 'over' : loadPct >= 80 ? 'warn' : '';
     const truck = $('#truck');
     if (!truck) return;
     truck.innerHTML = `<div class="cart" id="cargo">
@@ -76,6 +79,11 @@
               .join('')
           : '<div class="cart-empty">Giỏ hàng đang trống.<br/>Nhập số kg ở một mặt hàng rồi bấm <b>Thêm</b>.</div>'
       }
+      <div class="truck-load ${loadCls}" id="truck-load">
+        <div class="tl-head"><span>Tải trọng xe lạnh</span><b>${FO.fmtKg(grams)} / ${FO.fmtKg(limit)} (${loadPct.toLocaleString('vi-VN')}%)</b></div>
+        <div class="tl-bar"><i style="width:${Math.min(100, loadPct)}%"></i></div>
+        ${grams > limit ? '<div class="tl-note">Vượt định mức 500 kg/chuyến — kho sẽ chia 2 xe lạnh khi giao.</div>' : ''}
+      </div>
       <div class="cart-sum"><span>${lines.length} món, ${FO.fmtKg(grams)}</span><span class="total" id="cart-total" aria-live="polite">${vnd(lastTotal)} đ</span></div>
       <button class="btn primary block lg" id="checkout" ${lines.length ? '' : 'disabled'}>Đặt hàng</button>
       ${lines.length ? '<button class="linkbtn clear" id="clear-cart">Xoá hết giỏ hàng</button>' : ''}

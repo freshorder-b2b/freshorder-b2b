@@ -17,6 +17,22 @@ body { font-size: 16px; }
 
 /* ---------- Trang Đặt hàng ---------- */
 .shop-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 28px 0 18px; }
+.shop-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.quick-reorder { background: #2dd4bf !important; color: #091128 !important; border: 0 !important; font-weight: 800; padding: 10px 16px; border-radius: 12px; box-shadow: 0 8px 24px rgba(45, 212, 191, .28); cursor: pointer; }
+.quick-reorder:hover { filter: brightness(1.06); }
+.count-pill { font-size: 12px; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: 3px 9px; border-radius: 999px; }
+.truck-load { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 8px; display: grid; gap: 6px; }
+.truck-load .tl-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-2); gap: 8px; }
+.truck-load .tl-head b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.truck-load .tl-bar { height: 7px; background: var(--line-2); border-radius: 999px; overflow: hidden; }
+.truck-load .tl-bar i { display: block; height: 100%; background: #0d9488; border-radius: 999px; transition: width .25s ease; }
+.truck-load.warn .tl-bar i { background: #d97706; }
+.truck-load.over { background: var(--bad-tint); border-color: #fca5a5; }
+.truck-load.over .tl-bar i { background: var(--bad); }
+.truck-load .tl-note { font-size: 12px; color: var(--bad); font-weight: 600; }
+.pick-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 10px; }
+.pick-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pick-qr { flex-shrink: 0; border: 1px solid var(--line); border-radius: 8px; padding: 4px; background: #fff; line-height: 0; }
 .shop-head h1 { font-size: 40px; letter-spacing: -.03em; color: #fff; }
 .shop-head .sub { color: #b8c4dc; margin-top: 6px; font-size: 15px; }
 .shop-head .sub b { color: #fff; }

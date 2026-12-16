@@ -124,21 +124,29 @@
 
   FO.renderShop = function (view) {
     const db = FO.db();
+    const api = FO.api();
+    const session = FO.session();
     const n = nightInfo();
     setSky(600);
     const cats = ['Tất cả', ...new Set(db.state.products.map((p) => p.cat))];
+    const lastOrd = session && session.restaurantId
+      ? db.state.orders.find((o) => o.restaurantId === session.restaurantId && o.status !== 'Đã hủy')
+      : null;
+    const reorderBtn = lastOrd
+      ? `<button class="btn quick-reorder" id="quick-reorder" data-order="${FO.esc(lastOrd.id)}" title="Nạp lại ${lastOrd.items.length} món từ đơn ${FO.esc(lastOrd.id)} theo giá sỉ hôm nay">↻ Đặt lại nhanh 1 chạm (${FO.esc(lastOrd.id)} · ${lastOrd.items.length} món)</button>`
+      : '';
     const guide = localStorage.getItem('fo_guide_off')
       ? `<button class="guide-open" id="guide-open">Xem hướng dẫn đặt hàng</button>`
       : `<div class="guide" id="guide">
           <div class="g-step"><b>1</b><span><strong>Chọn món</strong>Nhập số kg ở mặt hàng cần mua rồi bấm Thêm. Dùng ô tìm kiếm để lọc nhanh</span></div>
-          <div class="g-step"><b>2</b><span><strong>Xem giỏ hàng</strong>Kiểm tra món và tổng tiền trong Giỏ hàng</span></div>
+          <div class="g-step"><b>2</b><span><strong>Xem giỏ hàng</strong>Kiểm tra món, tải trọng xe lạnh và tổng tiền trong Giỏ hàng</span></div>
           <div class="g-step"><b>3</b><span><strong>Đặt hàng</strong>Chọn ngày, giờ giao và cách trả tiền, xong là chờ kho duyệt</span></div>
           <button class="g-close" id="guide-close">Đã hiểu, ẩn đi</button></div>`;
-    view.innerHTML = `<div class="shop-head"><div><h1>Đặt rau củ cho ngày mai</h1><p class="sub">${n.text}</p></div>${localStorage.getItem('fo_guide_off') ? guide : ''}</div>
+    view.innerHTML = `<div class="shop-head"><div><h1>Đặt rau củ cho ngày mai</h1><p class="sub">${n.text}</p></div><div class="shop-actions">${reorderBtn}${localStorage.getItem('fo_guide_off') ? guide : ''}</div></div>
       ${localStorage.getItem('fo_guide_off') ? '' : guide}
       <div class="shop">
         <section class="shop-main">
-          <div class="sec-head"><h2><span class="n">1</span>Chọn mặt hàng</h2>
+          <div class="sec-head"><h2><span class="n">1</span>Chọn mặt hàng <small class="count-pill">${db.state.products.length} SP VietGAP</small></h2>
             <div class="chips">${cats.map((c) => `<button class="chip ${c === shopCat ? 'active' : ''}" data-cat="${FO.esc(c)}">${FO.esc(c)}</button>`).join('')}</div></div>
           ${cmdHtml()}
           <div class="crates" id="crates"></div>
@@ -146,6 +154,14 @@
         <aside class="shop-cart"><div class="sec-head"><h2><span class="n">2</span>Giỏ hàng</h2></div><div id="truck"></div></aside>
       </div><div class="mcart hidden" id="mcart"></div>`;
     $$('[data-cat]', view).forEach((b) => b.addEventListener('click', () => { shopCat = b.dataset.cat; FO.renderShop(view); }));
+    const qr = $('#quick-reorder');
+    if (qr) qr.addEventListener('click', async () => {
+      qr.disabled = true;
+      const r = await api.reorder(session, qr.dataset.order);
+      qr.disabled = false;
+      if (r.status === 200 && FO.applyReorder(r, qr.dataset.order)) FO.renderCart();
+      else if (r.status !== 200) FO.toast(r.error || 'Không thể đặt lại đơn này', 'err');
+    });
     const gc = $('#guide-close');
     if (gc) gc.addEventListener('click', () => { localStorage.setItem('fo_guide_off', 1); FO.renderShop(view); });
     const go = $('#guide-open');

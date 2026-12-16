@@ -80,7 +80,7 @@
         <div style="display:grid;gap:14px">${f('st-supplier', 'Tên nhà cung cấp hoặc kho', st.supplier)}
         <div class="grid-2" style="gap:14px">${f('st-open', 'Giờ mở nhận đơn', st.open, 'Dạng HH:MM')}${f('st-close', 'Giờ chốt đơn', st.close, 'Dạng HH:MM')}${f('st-depart', 'Giờ xe xuất kho', st.depart)}${f('st-deliver', 'Giao tới nhà hàng trước', st.deliver)}</div>
         <div class="field-err" id="st-err" role="alert"></div>
-        <div class="row"><button class="btn primary" id="st-save">Lưu cài đặt</button></div></div></div>`;
+        <div class="row"><button class="btn primary" id="st-save">Lưu cài đặt</button><button class="btn" id="st-snap">Sao lưu JSON (Snapshot)</button></div></div></div>`;
     } else if (adminTab === 'stock') {
       const cats = [...new Set(s.products.map((p) => p.cat))];
       body = `<div class="card card-pad" style="margin-bottom:16px"><div class="panel-head"><h3>Thêm mặt hàng mới</h3></div>
@@ -121,10 +121,14 @@
 
     if (FO.ui.route() !== 'admin') return;
     view.innerHTML = `<div class="page-head"><div><h2>${FO.esc(s.settings.supplier)}</h2><p>${waiting ? `${waiting} đơn đang chờ duyệt.` : 'Không có đơn nào chờ duyệt.'} Ca đặt hàng ${s.settings.open} đến ${s.settings.close}.</p></div>
-      <button class="btn ghost sm" id="reset-db">Khôi phục dữ liệu mẫu</button></div>
+      <div class="row"><button class="btn ghost sm" id="ad-snap">Sao lưu JSON</button><button class="btn ghost sm" id="reset-db">Khôi phục dữ liệu mẫu</button></div></div>
       <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="chip ${adminTab === k ? 'active' : ''}" role="tab" aria-selected="${adminTab === k}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`;
 
     $$('[data-tab]', view).forEach((b) => b.addEventListener('click', () => { adminTab = b.dataset.tab; FO.renderAdmin(view); }));
+    const sn1 = $('#ad-snap');
+    if (sn1) sn1.addEventListener('click', FO.exportSnapshot);
+    const sn2 = $('#st-snap');
+    if (sn2) sn2.addEventListener('click', FO.exportSnapshot);
     const sv = $('#st-save');
     if (sv) sv.addEventListener('click', async () => {
       sv.disabled = true;
