@@ -420,7 +420,7 @@ FO.createApi = function (db, opts = {}) {
       if (S().products.some((p) => C.normalize(p.name) === C.normalize(name))) return { status: 409, error: 'Mặt hàng này đã có trong bảng giá' };
       const pr = C.parsePrice(input.price);
       if (!pr.ok) return { status: 400, error: pr.error };
-      const st = C.parseQty(input.stock);
+      const st = C.parseStock(input.stock);
       if (!st.ok) return { status: 400, error: 'Tồn kho: ' + st.error };
 
       if (hasCloudSession() && user.cloud) {
@@ -460,12 +460,11 @@ FO.createApi = function (db, opts = {}) {
 
     async setStock(user, productId, raw) {
       if (!user || user.role !== 'admin') return { status: 403, error: 'Không có quyền' };
-      const isZero = /^0([.,]0{1,3})?$/.test(String(raw ?? '').trim());
-      const r = C.parseQty(raw);
-      if (!r.ok && !isZero) return { status: 400, error: r.error };
+      const r = C.parseStock(raw);
+      if (!r.ok) return { status: 400, error: r.error };
       const p = S().products.find((x) => x.id === productId);
       if (!p) return { status: 404, error: 'Không tìm thấy mặt hàng' };
-      const nextGrams = isZero ? 0 : r.grams;
+      const nextGrams = r.grams;
 
       if (hasCloudSession() && user.cloud && p.dbId) {
         const res = await FO.cloud.req('/rest/v1/rpc/admin_adjust_product_acid', {

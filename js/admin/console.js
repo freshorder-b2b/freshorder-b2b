@@ -98,7 +98,7 @@
           .map(
             (p) => `<tr><td><div class="nm" style="display:flex;gap:10px;align-items:center"><span class="swatch" style="background:${look(p.id)[0]};height:22px;width:8px"></span><b>${FO.esc(p.name)}</b></div></td><td>${FO.esc(p.cat)}<div class="muted small">${FO.esc(p.origin || '')}</div></td>
           <td><div class="row"><input class="field" aria-label="Giá ${FO.esc(p.name)}" data-price="${FO.esc(p.id)}" value="${p.price.toLocaleString('vi-VN')}"/><button class="btn sm" data-saveprice="${FO.esc(p.id)}">Lưu giá</button></div><div class="field-err" data-perr="${FO.esc(p.id)}"></div></td>
-          <td><div class="row"><input class="field" aria-label="Tồn kho ${FO.esc(p.name)}" data-stockin="${FO.esc(p.id)}" value="${(p.stock / 1000).toLocaleString('vi-VN')}"/><button class="btn sm" data-savestock="${FO.esc(p.id)}">Lưu tồn kho</button></div><div class="field-err" data-serr="${FO.esc(p.id)}"></div></td>
+          <td><div class="row"><input class="field" aria-label="Tồn kho ${FO.esc(p.name)}" data-stockin="${FO.esc(p.id)}" value="${(p.stock / 1000).toLocaleString('vi-VN', { useGrouping: false, maximumFractionDigits: 3 })}"/><button class="btn sm" data-savestock="${FO.esc(p.id)}">Lưu tồn kho</button></div><div class="field-err" data-serr="${FO.esc(p.id)}"></div></td>
           <td><div class="stock ${stockClass(p)}">${stockHtml(p)}</div></td></tr>`
           )
           .join('')}</tbody></table></div>

@@ -13,7 +13,7 @@ FO.makeCore = function (m = {}) {
     return x.toLowerCase().trim();
   }
 
-  /* Kiểm tra số lượng kg (BUG-01) – trả về gram (số nguyên) để tránh sai số dấu phẩy động */
+  /* Kiểm tra số lượng đặt hàng kg (BUG-01, AT-03) – tối đa 500 kg/mặt hàng theo tải trọng xe lạnh */
   function parseQty(raw) {
     let s = String(raw ?? '').trim();
     if (!m.noComma) s = s.replace(',', '.');
@@ -25,6 +25,20 @@ FO.makeCore = function (m = {}) {
     if (!m.noMin && grams < 100) return err('Đặt tối thiểu 0,1 kg');
     const over = m.maxInclusive ? grams >= 500000 : grams > 500000;
     if (over) return err('Vượt mức tối đa 500 kg cho một mặt hàng');
+    return { ok: true, grams };
+  }
+
+  /* Kiểm tra tồn kho phía Kho NCC (0 – 100.000 kg = 100 tấn), tách riêng khỏi trần 500 kg của xe lạnh */
+  function parseStock(raw) {
+    let s = String(raw ?? '').trim().replace(/\s/g, '');
+    if (!s) return err('Vui lòng nhập tồn kho');
+    if (/^[1-9]\d{0,2}(\.\d{3})+(,\d{1,3})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (!m.noComma) s = s.replace(',', '.');
+    const re = m.anyDecimals ? /^\d+(\.\d+)?$/ : /^\d+(\.\d{1,3})?$/;
+    if (!re.test(s)) return err('Tồn kho không hợp lệ (chỉ nhận số không âm, tối đa 3 chữ số thập phân)');
+    const grams = Math.round(parseFloat(s) * 1000);
+    if (grams < 0) return err('Tồn kho không được âm');
+    if (grams > 100000000) return err('Tồn kho vượt mức tối đa 100.000 kg (100 tấn)');
     return { ok: true, grams };
   }
 
@@ -52,6 +66,6 @@ FO.makeCore = function (m = {}) {
     return m.floorRound ? Math.floor(raw) : Math.round(raw);
   }
 
-  return { normalize, parseQty, parsePrice, lineTotal };
+  return { normalize, parseQty, parseStock, parsePrice, lineTotal };
 };
 FO.core = FO.makeCore({});
