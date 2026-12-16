@@ -19,7 +19,8 @@
       .join('');
     const br = $('.brand');
     if (br) br.setAttribute('href', session.role === 'admin' ? '#admin' : '#shop');
-    $('#user-chip').innerHTML = `${FO.esc(session.name)}<span>${session.role === 'admin' ? 'Nhà cung cấp' : 'Nhà hàng'}</span>`;
+    const modeTag = FO.db().cloudMode ? 'Supabase Live' : 'Offline Demo';
+    $('#user-chip').innerHTML = `${FO.esc(session.name)}<span>${session.role === 'admin' ? 'Nhà cung cấp' : 'Nhà hàng'} · ${modeTag}</span>`;
   }
 
   function render() {
@@ -45,6 +46,7 @@
     $('#login-screen').classList.add('hidden');
     $('#app').classList.remove('hidden');
     render();
+    if (FO.cloud && FO.cloud.getToken()) FO.cloud.pullInto(FO.db());
   };
 
   FO.start = function () {
@@ -53,7 +55,13 @@
     FO.ui.initServices(db, api);
     FO.ui.setSession(JSON.parse(sessionStorage.getItem('fo_session') || 'null'));
     FO.bindLogin();
-    $('#logout').addEventListener('click', () => { FO.ui.setSession(null); location.hash = '#chon'; FO.showLogin(); });
+    $('#logout').addEventListener('click', () => {
+      if (FO.cloud) { FO.cloud.setToken(''); FO.cloud.resetSig(); }
+      db.cloudMode = false;
+      FO.ui.setSession(null);
+      location.hash = '#chon';
+      FO.showLogin();
+    });
     $('#bell').addEventListener('click', () => {
       $('#discord').classList.toggle('open');
       sessionStorage.setItem('fo_seen', Date.now());
@@ -85,8 +93,22 @@
           FO.renderCart();
         }
       } else if (r === 'admin' || r === 'orders') {
-        render();
+        const ae = document.activeElement;
+        const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+        if (!typing) render();
       }
+    });
+
+    /* Đồng bộ trực tiếp với Supabase PostgreSQL mỗi 6 giây (chỉ khi đang đăng nhập online) */
+    setInterval(() => {
+      const s = FO.session();
+      if (s && s.cloud && FO.cloud && FO.cloud.getToken() && !document.hidden) {
+        FO.cloud.pullInto(db);
+      }
+    }, 6000);
+    window.addEventListener('focus', () => {
+      const s = FO.session();
+      if (s && s.cloud && FO.cloud && FO.cloud.getToken()) FO.cloud.pullInto(db);
     });
 
     setInterval(() => {
