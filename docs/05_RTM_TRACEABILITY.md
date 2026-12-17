@@ -17,3 +17,7 @@ Tài liệu đối chiếu 1-1 giữa 10 yêu cầu chức năng (`FR-01` → `F
 | **NFR-01** | Tải nhanh < 2s, font tiếng Việt offline (15 `.woff2`), giao diện ca đêm & Mobile | `fonts/*`, `css/{fonts,tokens,style,light}.css`, `manifest.webmanifest` | `AT-02`, `AT-03` | ĐẠT |
 | **NFR-02** | Bảo mật phân quyền, chống Stored XSS (`FO.esc`), đặc tả RLS PostgreSQL | `js/core/utils.js`, `database/02_rls_policies.sql` | `AT-01`, XSS Audit | ĐẠT |
 | **NFR-03** | Đồng bộ đa tab thời gian thực `BroadcastChannel` + `syncLatest()`, sẵn sàng Vercel | `js/core/db.js`, `vercel.json` | E2E 48/48 | ĐẠT |
+
+## Nghiệm thu phân hệ Đặt hàng & Thanh toán (M4 – 17/12)
+- Xác nhận **FR-04, FR-05, FR-06, FR-08, FR-09** hoạt động thông suốt trên bản ghép cuối `main`.
+- Đã đối soát hiển thị mã VietQR (mặc định `Chưa thanh toán`), nút **Xem mã QR** trong `Đơn của tôi`, cảnh báo thiếu tồn khi **Đặt lại 1 chạm** và hoàn tồn kho đúng 1 lần khi hủy đơn.
